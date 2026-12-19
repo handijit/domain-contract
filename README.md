@@ -28,7 +28,7 @@ check**, **expiring contracts** and a **dates calendar**.
 - **Once per occurrence.** A visit is keyed by its scope line and its occurrence's stable key, a
   renewal obligation by its contract and end: a second run writes nothing.
 - **Refusals in ORTAK §10's codes** with the refusal in `details.reason`. No encrypted field
-  (D32).
+  (ORTAK §9).
 - **Billing is elsewhere.** Accruals, instalments and invoices of a contract are
   `@handijitcom/domain-billing-schedule`'s and the engine's.
 
