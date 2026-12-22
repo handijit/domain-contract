@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/domain-contract",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Maintenance, corporate and safekeeping contracts for Han Dijit programs: a customer account, term, period value, renewal type, notice and renewal task days, increase rate, status flow with lost reason and competitor, draft and renewal revisions with an undo, scope lines with a recurrence rule, a 90-day visit horizon made once per occurrence with a holiday flag, obligations, renewal scan, coverage check, expiring contracts and a dates calendar.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -109,7 +109,7 @@
     "@handijitcom/data": "^2.1.0",
     "@handijitcom/date": "^1.0.0",
     "@handijitcom/decimal": "^1.0.0",
-    "@handijitcom/domain-party": "^1.2.0",
+    "@handijitcom/domain-party": "^1.7.0",
     "@handijitcom/recurrence": "^1.0.0",
     "@handijitcom/tr": "^1.1.0",
     "@handijitcom/tr-codes": "^1.0.0",

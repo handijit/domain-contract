@@ -10,6 +10,8 @@ import { createCalendar, createCoverage } from "./queries";
 import { createRevisions } from "./revisions";
 import { createScope } from "./scope";
 import { createVisits } from "./visits";
+import { createSubjectMover } from "./subject-move";
+import type { SubjectMover } from "./subject-move";
 
 /**
  * The contract service over the host's data context (the data process): contracts, revisions,
@@ -20,9 +22,10 @@ import { createVisits } from "./visits";
 const createContractService = (
   data: DataContext,
   options: ContractServiceOptions = {}
-): ContractService => {
+): ContractService & SubjectMover => {
   const context = createContext(data, options);
   return {
+    ...createSubjectMover(data),
     contracts: createContracts(context),
     revisions: createRevisions(context),
     scope: createScope(context),

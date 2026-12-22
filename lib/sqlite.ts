@@ -15,4 +15,5 @@ export type {
   ContractServiceOptions,
   VisitCancelCause,
 } from "./sqlite/context";
+export type { SubjectMove, SubjectMover } from "./sqlite/subject-move";
 export { CONTRACT_TABLES } from "./sqlite/tables";

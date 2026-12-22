@@ -41,6 +41,7 @@ check**, **expiring contracts** and a **dates calendar**.
 - [API reference](#api-reference)
 - [Semantics](#semantics)
 - [Errors](#errors)
+- [Merged cards](#merged-cards)
 - [Contributing](#contributing)
 - [Releasing](#releasing)
 - [Migrating from @handijit/domain-contract](#migrating-from-handijitdomain-contract)
@@ -217,6 +218,25 @@ sentence, an ORTAK §10 code and `details.reason`:
 | `CONFLICT`     | `contractNoTaken`                                                                   |
 | `WRONG_STATUS` | `statusFlow`, `contractInForce`, `renewalStatus`, `visitStatus`, `obligationStatus` |
 | `BLOCKED`      | `currencyLocked`, `notLatestRenewal`, `renewalRevision`                             |
+
+## Merged cards
+
+When two cards become one, `moveSubject(type, fromId, toId, reason?)` moves the contracts of the
+account. Call it from domain-party's hooks, inside the merge's transaction; a merge refused later
+takes everything back.
+
+```ts
+const party = createPartyStore(data, {
+  onContactMerge: (from, to) => {
+    service.moveSubject("party.contact", from, to);
+  },
+  onAccountMerge: (from, to) => {
+    service.moveSubject("party.account", from, to);
+  },
+});
+```
+
+It answers `{ moved, merged }`; each moved row is journaled and keeps its version.
 
 ## Contributing
 
