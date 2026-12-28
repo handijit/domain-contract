@@ -68,7 +68,7 @@ type StatusInput = {
   status: string;
   /** The day it was terminated (feshedildi); default today. */
   on?: string;
-  /** Required to terminate and to mark as not renewed. */
+  /** Kept with a termination when given; required to mark as not renewed. */
   reason?: string;
   /** The firm it was lost to; required to mark as not renewed. */
   lostTo?: string;
@@ -205,8 +205,13 @@ type ContractsApi = {
   save: (input: ContractInput) => Contract;
   get: (id: string, options?: { asOf?: string }) => Contract;
   list: (query?: ContractQuery) => Contract[];
-  /** Moves it along its status flow; terminating and not renewing need a reason. */
+  /** Moves it along its status flow; not renewing needs a reason. */
   setStatus: (id: string, input: StatusInput) => Contract;
+  /**
+   * Takes a termination back: the contract is in force again and the visits the termination
+   * cancelled are planned as they were. One cancelled by hand stays cancelled.
+   */
+  reopen: (id: string, version: number) => Contract;
   /** Not renewed (yenilenmedi): the reason and the firm it was lost to are required. */
   markLost: (
     id: string,
@@ -250,7 +255,7 @@ type VisitsApi = {
   list: (query?: VisitQuery) => Visit[];
   linkWorkOrder: (id: string, workOrder: Ref) => Visit;
   complete: (id: string, input?: { on?: string }) => Visit;
-  miss: (id: string, input: { reason: string }) => Visit;
+  miss: (id: string, input?: { reason?: string }) => Visit;
   cancel: (id: string, input: { reason: string }) => Visit;
 };
 

@@ -274,7 +274,52 @@ describe("the status flow", () => {
     ).toEqual({ status: F.invalidChoice, version: F.required });
   });
 
-  test("a termination needs a reason, takes its day and cancels the planned visits after it", () => {
+  test("a termination taken back plans again what it cancelled, and nothing else", () => {
+    const { service, maintenance, setDay } = setup();
+    const contract = service.contracts.save(maintenance());
+    const line = (serviceCode: string, start: string) =>
+      service.scope.save({
+        contractId: contract.id,
+        subject: LIFT_A,
+        serviceCode,
+        frequencyRule: monthly(start),
+      });
+    line("BAKIM", "2026-01-15");
+    const gone = line("TEMIZLIK", "2026-01-20");
+    service.visits.generate({ days: 60 });
+    const byHand = service.visits
+      .list({ contractId: contract.id })
+      .find(({ dueOn }) => dueOn === "2026-11-15");
+    service.visits.cancel(byHand?.id as string, { reason: "Tatil" });
+    expect(
+      refusal(() => service.contracts.reopen(contract.id, 1))
+    ).toMatchObject({
+      code: "WRONG_STATUS",
+      message: "Sözleşme yürürlükte; geri alınacak bir fesih yok.",
+      details: { reason: "notTerminated" },
+    });
+    const closed = service.contracts.setStatus(contract.id, {
+      status: "terminated",
+      version: 1,
+    });
+    service.scope.remove(gone.id, gone.version);
+    // Taken back after the day of a cancelled visit passed: it was not made, and is seen again.
+    setDay("2026-12-16");
+    const open = service.contracts.reopen(contract.id, closed.version);
+    expect(open).toMatchObject({
+      status: "active",
+      terminatedOn: null,
+      terminationReason: null,
+    });
+    expect(
+      service.visits
+        .list({ contractId: contract.id, status: "planned" })
+        .map(({ dueOn, reason }) => [dueOn, reason])
+    ).toEqual([["2026-12-15", null]]);
+    expect(service.visits.get(byHand?.id as string).status).toBe("cancelled");
+  });
+
+  test("a termination takes its reason and its day and cancels the planned visits after it", () => {
     const { service, maintenance } = setup();
     const contract = service.contracts.save(maintenance());
     service.scope.save({
@@ -284,14 +329,6 @@ describe("the status flow", () => {
       frequencyRule: monthly(),
     });
     service.visits.generate({ days: 60 });
-    expect(
-      fieldsOf(() =>
-        service.contracts.setStatus(contract.id, {
-          status: "terminated",
-          version: 1,
-        })
-      )
-    ).toEqual({ reason: F.required });
     const ended = service.contracts.setStatus(contract.id, {
       status: "terminated",
       on: "2026-11-30",
@@ -316,10 +353,9 @@ describe("the status flow", () => {
     expect(
       service.contracts.setStatus(other.id, {
         status: "terminated",
-        reason: "Anlaşma",
         version: 1,
-      }).terminatedOn
-    ).toBe("2026-11-12");
+      })
+    ).toMatchObject({ terminatedOn: "2026-11-12", terminationReason: null });
   });
 
   test("not renewed: the reason and the firm are required; visits stop after the end", () => {

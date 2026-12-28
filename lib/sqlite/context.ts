@@ -80,6 +80,8 @@ type Context = {
   day: (field: string, value: unknown) => string;
   /** A required text (a reason), or `INVALID`. */
   reason: (field: string, value: unknown) => string;
+  /** A reason nobody has to give: null for none; `INVALID` when it is no text or too long. */
+  note: (field: string, value: unknown) => string | null;
   /** A required reference (a work order, a task), or `INVALID`. */
   ref: (field: string, value: unknown) => Ref;
   /** A contract row read on `asOf` with its renewals. */
@@ -207,6 +209,7 @@ const createContext = (
         : checked((c) => c.date(field, value, { required: true }) as string),
     reason: (field, value) =>
       checked((c) => c.text(field, value, { required: true }) as string),
+    note: (field, value) => checked((c) => c.text(field, value)),
     ref: (field, value) =>
       checked((c) => c.ref(field, value, { required: true }) as Ref),
     readContract: (row, asOf) => readContracts([row], asOf)[0] as Contract,

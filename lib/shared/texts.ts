@@ -12,6 +12,7 @@ const CONTRACT_TEXTS = {
     contractNoTaken:
       "“{contractNo}” numaralı bir sözleşme zaten var. Başka bir numara yazın.",
     statusFlow: "Sözleşme “{from}” durumundan “{to}” durumuna geçemez.",
+    notTerminated: "Sözleşme {status}; geri alınacak bir fesih yok.",
     currencyLocked: "Sözleşmenin sürümü var; para birimi değiştirilemez.",
     contractInForce:
       "Sözleşme {status}; silinemez. Gerekiyorsa feshedin ya da sona erdirin.",

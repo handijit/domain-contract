@@ -6,6 +6,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `contracts.reopen(id, version)` takes a termination back: the contract is in force again and the visits the
+  termination cancelled are planned as they were. Refused for any other status (`notTerminated`).
+
+### Changed
+
+- A termination and a missed visit (`visits.miss`) need no reason.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

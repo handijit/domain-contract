@@ -185,10 +185,10 @@ const createVisits = (context: Context): VisitsApi => {
         reason: null,
       });
     },
-    miss: (id, input) =>
+    miss: (id, input = {}) =>
       move(id, ["planned"], {
         status: "missed",
-        reason: context.reason("reason", fieldsOf(input).reason),
+        reason: context.note("reason", fieldsOf(input).reason),
       }),
     cancel: (id, input) =>
       move(id, ["planned"], {

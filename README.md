@@ -166,7 +166,7 @@ renewal.amount; // 112_500: the increase on the amount in force
   `CONTRACT_SCHEMA_SQL`, `CONTRACT_SCHEMA_STEPS`, `CONTRACT_SCHEMA_VERSION`, `CONTRACT_TABLES`,
   `CONTRACT_MODULE` (`{ name: "contract", layer: "domain", tables, steps, after: ["party"] }`).
 - `createContractService(data, { timeZone?, texts? })`:
-  - `contracts`: `save`, `get`, `list`, `setStatus`, `markLost`, `remove`, `renew`,
+  - `contracts`: `save`, `get`, `list`, `setStatus`, `reopen`, `markLost`, `remove`, `renew`,
     `undoRenewal`, `expiring`, `scanRenewals`.
   - `revisions`: `addDraft`, `update`, `remove`, `get`, `list`.
   - `scope`: `save`, `get`, `list`, `remove`.
@@ -182,10 +182,11 @@ renewal.amount; // 112_500: the increase on the amount in force
 - **A change needs its `version`** (contract, scope line, obligation, draft revision, a status
   change and a removal); a stale one is data's `VERSION_CONFLICT`.
 - **Status flow:** the preparation statuses (`draft`, `negotiation`, `approval`, `signing`) move
-  among each other and into `active`; `active` goes to `ended`, `terminated` (reason, day) or
+  among each other and into `active`; `active` goes to `ended`, `terminated` (day, a reason if given) or
   `not_renewed` (reason and the firm it was lost to, also `markLost`); `ended` may still be
   marked lost. A closing contract cancels its planned visits after its day (terminated), after
-  today (ended) or after its end (not renewed). Only a contract never in force is removed, with
+  today (ended) or after its end (not renewed). `reopen` takes a termination back: `active` again,
+  the visits it cancelled planned as they were. Only a contract never in force is removed, with
   its own records.
 - **Renewal:** a contract in force or ended gets a new term (default from the day after its
   end), its amount the amount in force plus the increase (given, else the contract's), rounded

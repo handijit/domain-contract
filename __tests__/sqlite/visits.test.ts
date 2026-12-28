@@ -269,9 +269,9 @@ describe("a visit's outcome", () => {
       "visitStatus",
     ]);
     expect(error.message).toBe("Ziyaret yapıldı; bu işlem yapılamaz.");
-    expect(fieldsOf(() => service.visits.miss(b, {} as never))).toEqual({
-      reason: F.required,
-    });
+    expect(
+      fieldsOf(() => service.visits.miss(b, { reason: 5 } as never))
+    ).toHaveProperty("reason");
     expect(service.visits.miss(b, { reason: "Bina kapalı" })).toMatchObject({
       status: "missed",
       reason: "Bina kapalı",
@@ -302,5 +302,10 @@ describe("a visit's outcome", () => {
     });
     // A visit cancelled by hand stays cancelled when the horizon runs again.
     expect(service.visits.generate({ days: 28 }).created).toEqual([]);
+    // Why is said when somebody wants to say it.
+    expect(service.visits.miss(d)).toMatchObject({
+      status: "missed",
+      reason: null,
+    });
   });
 });

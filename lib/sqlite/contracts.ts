@@ -176,10 +176,7 @@ const createContracts = (context: Context): ContractsApi => {
       const reason = c.text("reason", x.reason);
       const lostTo = c.text("lostTo", x.lostTo, { max: 200 });
       const version = c.version("version", x.version, { required: true });
-      if (
-        (status === "terminated" || status === "not_renewed") &&
-        reason === null
-      )
+      if (status === "not_renewed" && reason === null)
         c.note("reason", texts.fields.required);
       if (status === "not_renewed" && lostTo === null)
         c.note("lostTo", texts.fields.required);
@@ -218,6 +215,39 @@ const createContracts = (context: Context): ContractsApi => {
           fillText(texts.cancelled.contractClosed, { status: statusName(to) }),
           { cause: "contract_closed" }
         );
+      return read(updated);
+    });
+
+  const reopen: ContractsApi["reopen"] = (id, version) =>
+    tx(() => {
+      const row = live("contract", id);
+      const checkedVersion = versionOf(version);
+      if (row.status !== "terminated")
+        fail(
+          "notTerminated",
+          { status: statusName(row.status) },
+          { details: { status: row.status as string } }
+        );
+      const updated = stores.contract.update(id, checkedVersion, {
+        status: "active",
+        terminated_on: null,
+        termination_reason: null,
+      });
+      // What the termination cancelled, unless its scope line went since.
+      for (const visit of all(
+        `SELECT v.id, v.version FROM contract_visit v
+           JOIN contract_scope_line s ON s.id = v.scope_line_id AND s.deleted_at IS NULL
+          WHERE v.contract_id = ? AND v.deleted_at IS NULL AND v.status = 'cancelled'
+            AND v.cancel_cause = 'contract_closed' AND v.due_on > ?
+          ORDER BY v.due_on, v.id`,
+        id,
+        row.terminated_on as string
+      ))
+        stores.visit.update(visit.id as string, visit.version as number, {
+          status: "planned",
+          reason: null,
+          cancel_cause: null,
+        });
       return read(updated);
     });
 
@@ -484,6 +514,7 @@ const createContracts = (context: Context): ContractsApi => {
       );
     },
     setStatus,
+    reopen,
     markLost: (id, input) =>
       setStatus(id, { ...fieldsOf(input), status: "not_renewed" } as Parameters<
         typeof setStatus

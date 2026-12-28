@@ -37,6 +37,7 @@ const CONTRACT_REFUSAL_CODES = Object.freeze({
   statusFlow: "WRONG_STATUS",
   contractInForce: "WRONG_STATUS",
   renewalStatus: "WRONG_STATUS",
+  notTerminated: "WRONG_STATUS",
   visitStatus: "WRONG_STATUS",
   obligationStatus: "WRONG_STATUS",
   currencyLocked: "BLOCKED",
