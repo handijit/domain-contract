@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
 ### Added
 
 - `contracts.reopen(id, version)` takes a termination back: the contract is in force again and the visits the
